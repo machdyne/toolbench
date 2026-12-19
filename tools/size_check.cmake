@@ -1,0 +1,5 @@
+# a tool's image must end before its settings (lib/tbn/tbn.h: TBN_STORE_OFF)
+file(SIZE ${BIN} _size)
+if (_size GREATER ${MAX})
+	message(FATAL_ERROR "${BIN}: ${_size} bytes, more than ${MAX}: it would run into its settings")
+endif()

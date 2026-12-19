@@ -1,0 +1,6 @@
+build/
+test/test_bridge
+test/board_*
+!test/board_*.c
+test/emu/rp2040js/
+test/emu/work/

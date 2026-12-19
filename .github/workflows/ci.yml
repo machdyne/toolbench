@@ -1,0 +1,160 @@
+# Toolbench's tests, builds and releases (docs/releasing.md).
+#
+# Every push and pull request: the host tests, then for every board in
+# boards/ (a new board needs no change here) every tool built; on the
+# Werkzeug, the emulator tests (the bridge alone and under Toolbelt, built
+# from the toolbelt/ submodule).
+#
+# A release, with every tool for every board attached, comes from either:
+#   - Actions > ci > Run workflow, with the version (for example v1.0);
+#   - pushing a tag starting with "v" (git tag v1.0 && git push origin v1.0).
+# The version must be the one in CMakeLists.txt (TBN_VERSION).
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release this commit as (for example v1.0; empty: only build and test)'
+        required: false
+        default: ''
+
+env:
+  # pinned to what Toolbench was tested with (as Toolbelt); update deliberately
+  PICO_SDK_TAG: 2.1.0
+  PICO_SDK_COMMIT: 95ea6acad131124694cda1c162c52cd30e0aece0
+
+jobs:
+  host:
+    name: host tests (no board, no SDK)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: make -C test
+        run: make -C test
+
+  boards:
+    name: the boards
+    runs-on: ubuntu-24.04
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          list=$(cd boards && ls *.cmake | sed 's/\.cmake$//' | jq -R . | jq -sc .)
+          echo "boards: $list"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  board:
+    name: ${{ matrix.board }}
+    needs: [host, boards]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        board: ${{ fromJSON(needs.boards.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: ARM toolchain
+        run: |
+          # GitHub's runners also list Microsoft's apt repository, which fails at times: not needed here
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: the Pico SDK (pinned) with TinyUSB
+        run: |
+          git clone -q --depth 1 --branch "$PICO_SDK_TAG" https://github.com/raspberrypi/pico-sdk "$RUNNER_TEMP/pico-sdk"
+          test "$(git -C "$RUNNER_TEMP/pico-sdk" rev-parse HEAD)" = "$PICO_SDK_COMMIT"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update -q --init --depth 1 lib/tinyusb
+          echo "PICO_SDK_PATH=$RUNNER_TEMP/pico-sdk" >> "$GITHUB_ENV"
+      - name: build
+        run: |
+          cmake -B build/${{ matrix.board }} -DTBN_BOARD=${{ matrix.board }}
+          cmake --build build/${{ matrix.board }} -j4
+          mkdir -p out
+          for f in build/${{ matrix.board }}/apps/*/*-${{ matrix.board }}.uf2; do cp "$f" out/; done
+          ls -l out
+      - uses: actions/setup-node@v4
+        if: matrix.board == 'werkzeug'
+        with:
+          node-version: 22
+      - name: the emulator tests (the bridge alone, and under Toolbelt)
+        if: matrix.board == 'werkzeug'
+        run: |
+          cmake -S toolbelt -B build/toolbelt -DTB_BOARD=werkzeug
+          cmake --build build/toolbelt -j4
+          TOOLBELT_UF2=build/toolbelt/toolbelt-werkzeug.uf2 test/emu/run.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolbench-${{ matrix.board }}
+          path: out/*.uf2
+          if-no-files-found: error
+
+  release:
+    name: release
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''     # a wrong version fails below, not silently
+    needs: [host, board]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: the version matches CMakeLists.txt
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          want=$(sed -n 's/^set(TBN_VERSION \(.*\))/\1/p' CMakeLists.txt)
+          if [ "$VERSION" != "v$want" ]; then
+            echo "::error::the release is $VERSION but CMakeLists.txt says TBN_VERSION $want: use v$want, or change TBN_VERSION"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: toolbench-*
+          path: artifacts
+          merge-multiple: true
+      - name: the release notes and checksums
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          cd artifacts
+          sha256sum *.uf2 > SHA256SUMS
+          {
+            awk -v v="## ${VERSION#v} " 'index($0, v) == 1 { on = 1; next } /^## / { on = 0 } on' ../CHANGELOG.md
+            echo
+            echo "## Installing"
+            echo
+            echo "Each tool is \`TOOL-BOARD.uf2\`. On its own: hold BOOTSEL while plugging the board in and drop it onto the RPI-RP2 drive. With [Toolbelt](https://github.com/machdyne/toolbelt): copy it into the Toolbelt drive's \`apps/\` folder. \`SHA256SUMS\` has the checksums."
+            echo
+            echo "| Tool | $(for b in $(ls *.uf2 | sed 's/^[^-]*-//; s/\.uf2$//' | sort -u); do printf '%s | ' "$(sed -n 's/^set(TBN_BOARD_NAME *"\(.*\)")/\1/p' ../boards/$b.cmake)"; done)"
+            echo "|---|$(for b in $(ls *.uf2 | sed 's/^[^-]*-//; s/\.uf2$//' | sort -u); do printf -- '---|'; done)"
+            for t in $(ls *.uf2 | sed 's/-.*//' | sort -u); do
+              printf '| %s | ' "$t"
+              for b in $(ls *.uf2 | sed 's/^[^-]*-//; s/\.uf2$//' | sort -u); do
+                if [ -f "$t-$b.uf2" ]; then printf '`%s` | ' "$t-$b.uf2"; else printf '| '; fi
+              done
+              echo
+            done
+            echo
+          } > ../notes.md
+          cat ../notes.md
+      - name: publish (or add the files to a release made on GitHub)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$VERSION" --repo "$GITHUB_REPOSITORY" --clobber artifacts/*
+            gh release edit "$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false
+          else
+            gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Toolbench $VERSION" --notes-file notes.md --generate-notes artifacts/*
+          fi

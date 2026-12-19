@@ -1,0 +1,36 @@
+;
+; Toolbench bridge: UARTs in PIO, on any pins (docs/bridge.md).
+;
+; Eight PIO cycles a bit: the clock divider is clk_sys / (8 * baud).
+;
+
+; The transmitter takes whole frames, made by the CPU (br_frame_tx): the bit
+; count minus one in the low 5 bits, then the frame, LSB first: the start
+; bit, the data, the parity bit, the stop bits. So one program sends every
+; format, 5 to 8 data bits, parity or not, 1 or 2 stop bits.
+.program br_tx
+.side_set 1 opt
+    pull        side 1 [7]  ; idle: high
+    out x, 5                ; bits - 1
+bitloop:
+    out pins, 1         [6]
+    jmp x-- bitloop
+
+; The receiver samples in the middle of each bit. Y holds the bits after the
+; start bit to take (data and parity) minus one, set by the CPU before the
+; state machine starts. A good stop bit pushes them (at the top of the word,
+; shifted right); a bad one (a framing error, or a break) pushes all ones.
+.program br_rx
+start:
+    wait 0 pin 0            ; the start bit
+    mov x, y            [10]; to the middle of the first bit after it
+bitloop:
+    in pins, 1
+    jmp x-- bitloop     [6]
+    jmp pin good_stop
+    mov isr, ~null          ; a bad stop bit: all ones
+    push
+    wait 1 pin 0            ; until the line is idle again
+    jmp start
+good_stop:
+    push
