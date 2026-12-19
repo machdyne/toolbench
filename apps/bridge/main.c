@@ -27,8 +27,14 @@
 #define TBN_LED_ACT_ACTIVE_LOW 0
 #endif
 
-bi_decl(bi_program_description("Toolbench bridge: USB to UARTs, a console on the first serial port"));
-bi_decl(bi_program_url("https://github.com/machdyne/toolbench"));
+/* what Toolbelt's menu (and picotool info) says about it. GCC lists the
+ * features of one file last first, so they are declared bottom up; the
+ * board file's (port 1's pins) comes after them. */
+bi_decl(bi_program_description("USB to UART bridge: up to 4 serial ports, on any pins"));
+bi_decl(bi_program_url("https://github.com/machdyne/toolbench (docs/bridge.md)"));
+bi_decl(bi_program_feature("The speed and format follow the program that opens the port"));
+bi_decl(bi_program_feature("Serial ports 2 to 5 (ACM1 to ACM4): UART ports 1 to 4"));
+bi_decl(bi_program_feature("First serial port (ACM0): the settings: pins, speed, format"));
 
 static struct br_cfg cfg;
 static struct br_menu menu;

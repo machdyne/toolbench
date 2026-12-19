@@ -22,5 +22,15 @@ usb.ports[0].rx = '';
 usb.write(0, 'toolbelt\r');
 b.run(8000, () => usb.configured && usb.ports.length === 1 && /Toolbelt \d+\.\d+ on /.test(usb.ports[0].rx));
 check(usb.ports.length === 1 && /Toolbelt \d+\.\d+ on /.test(usb.ports[0].rx), 'toolbelt: back to Toolbelt\'s menu, held open');
+// Toolbelt 1.4 and later: what the bridge says it is, from its own .uf2
+if (process.env.TB_ABOUT) {
+  b.run(3000, () => usb.ports[0].rx.includes('USB to UART bridge'));
+  check(usb.ports[0].rx.includes('USB to UART bridge: up to 4 serial ports'), 'Toolbelt\'s list: the bridge\'s description');
+  usb.ports[0].rx = '';
+  usb.write(0, 'about 1\r');
+  b.run(3000, () => usb.ports[0].rx.includes('Pmod Type 3'));
+  check(usb.ports[0].rx.includes('- First serial port (ACM0)') && usb.ports[0].rx.includes('Pmod Type 3'),
+        'about 1: its feature lines');
+}
 console.log(fails ? `${fails} FAILED` : 'bridge under Toolbelt: all passed');
 process.exit(fails ? 1 : 0);

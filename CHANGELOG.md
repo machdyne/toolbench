@@ -11,5 +11,8 @@
   Settings kept in flash (and kept by Toolbelt's updates).
 - Werkzeug: port 1 on the Pmod's top row as Pmod Type 3 (UART); port 4
   ready on the bottom row.
+- It says what it is, in its own `.uf2`: Toolbelt 1.4's menu shows "USB to
+  UART bridge: up to 4 serial ports, on any pins" under the list, and how
+  to use it (which serial port is which, port 1's pins) on its about page.
 - The console's menu is Toolbelt's (lib/tbui, from the toolbelt submodule):
   the same looks, themes and terminal detection.

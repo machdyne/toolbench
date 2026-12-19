@@ -6,6 +6,11 @@
 
 #include "bridge.h"
 
+#if defined(PICO_ON_DEVICE) && PICO_ON_DEVICE
+#include "pico/binary_info.h"
+bi_decl(bi_program_feature("Port 1: GPIO0 TX, GPIO1 RX (pins 1 and 2)"));
+#endif
+
 static const char *const labels[30] = {
 	[0] = "pin 1", [1] = "pin 2", [2] = "pin 4", [3] = "pin 5", [4] = "pin 6", [5] = "pin 7",
 	[6] = "pin 9", [7] = "pin 10", [8] = "pin 11", [9] = "pin 12", [10] = "pin 14", [11] = "pin 15",

@@ -42,6 +42,8 @@ if [ -n "$TOOLBELT_UF2" ]; then
 	trap 'rm -rf "$W"' EXIT
 	"$TB/test/mkimage" 4m "$W/t.img" "CONFIG.TXT=$(printf 'timeout = 0\r\ndefault = bridge.uf2\r\nui = plain\r\n')" \
 		"apps/bridge.uf2=$UF2" >/dev/null
+	# a Toolbelt that reads apps' descriptions (1.4 and later): check them too
+	grep -q TB_DESC_MAX "$TB/src/tb_image.h" && export TB_ABOUT=1
 	FLASH_MB=4 TB_IMAGE="$W/t.img" TB_INSTALLER="$TOOLBELT_UF2" npx tsx demo/bridge-toolbelt.ts || fail=1
 else
 	echo "(bridge under Toolbelt: skipped, no TOOLBELT_UF2)"

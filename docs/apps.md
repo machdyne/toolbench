@@ -16,8 +16,15 @@ every board. `apps/bridge/` is the example to copy.
 - **Use USB ID 2E8A:1025** with device release `TBN_USB_BCD` (`0x2Mmm`),
   manufacturer "Machdyne", the product "Toolbench NAME", and the flash's
   unique ID as the serial number. Name every interface.
-- **Name itself:** `pico_set_program_name(... "Toolbench NAME")` and
-  `pico_set_program_version(... "${TBN_VERSION}")`: Toolbelt's menu shows both.
+- **Name itself and say what it is:** `pico_set_program_name(... "Toolbench
+  NAME")`, `pico_set_program_version(... "${TBN_VERSION}")`, a description
+  that says what the tool does ("USB to UART bridge: up to 4 serial ports,
+  on any pins", not "Toolbench bridge"), the URL of its doc, and feature
+  lines saying how to use it (`bi_program_feature`). Toolbelt 1.4 shows the
+  description under its list and the rest on the app's about page (`A`);
+  `picotool info` shows them too. See Toolbelt's docs/apps.md, "Saying what
+  an app is", and `apps/bridge/main.c`. A hammer on the toolbench should
+  look like a hammer.
 
 ## lib/tbn: Toolbench's own
 

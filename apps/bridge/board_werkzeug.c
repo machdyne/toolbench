@@ -10,6 +10,11 @@
 
 #include "bridge.h"
 
+#if defined(PICO_ON_DEVICE) && PICO_ON_DEVICE
+#include "pico/binary_info.h"
+bi_decl(bi_program_feature("Port 1: the Pmod top row, Pmod Type 3 (TX pin 2, RX pin 3)"));
+#endif
+
 static const char *const labels[30] = {
 	[0] = "IO 1", [1] = "IO 2", [2] = "IO 3", [3] = "IO 4", [4] = "IO 5", [5] = "IO 6",
 	[6] = "IO 7", [7] = "IO 8", [8] = "IO 11", [9] = "IO 12", [10] = "IO 13", [11] = "IO 14",
