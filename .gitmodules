@@ -1,3 +1,6 @@
 [submodule "toolbelt"]
 	path = toolbelt
 	url = https://github.com/machdyne/toolbelt
+[submodule "lib/pico-pio-usb"]
+	path = lib/pico-pio-usb
+	url = https://github.com/sekigon-gonnoc/Pico-PIO-USB
