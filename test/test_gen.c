@@ -34,6 +34,16 @@ static void test_pwm(void) {
 	CHECK(p.div16 > 3700 && p.top > 60000);
 	gen_pwm_plan(sys, 62500000, 50, &p);
 	CHECK(p.div16 == 16 && p.top == 1 && p.level == 1 && p.duty == 50.0);
+	/* the RP2350's 150 MHz: 9 Hz to 75 MHz (its build's range), round ones exact */
+	static const uint32_t f2[] = { 9, 10, 100, 1000, 10000, 100000, 1000000, 25000000, 75000000 };
+	for (unsigned i = 0; i < sizeof f2 / sizeof f2[0]; i++) {
+		gen_pwm_plan(150000000, f2[i], 50, &p);
+		CHECKF(p.div16 >= 16 && p.div16 <= 4095 && fabs(p.hz - f2[i]) / f2[i] < 0.001, "150 MHz, %u Hz: got %.3f", f2[i], p.hz);
+	}
+	gen_pwm_plan(150000000, 75000000, 50, &p);
+	CHECK(p.div16 == 16 && p.top == 1);
+	gen_pwm_plan(150000000, 8, 50, &p);             /* below its slowest: the slowest it has */
+	CHECK(p.hz > 8.9 && p.hz < 9.0);
 	/* 1 kHz: a divider of 2 (125000 cycles do not fit 16 bits), exact */
 	gen_pwm_plan(sys, 1000, 25, &p);
 	CHECK(p.hz == 1000.0 && p.duty == 25.0);

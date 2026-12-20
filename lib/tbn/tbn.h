@@ -21,11 +21,12 @@ bool tbn_store_load(uint32_t magic, void *buf, uint32_t n);
 /* keep them: false if they do not fit */
 bool tbn_store_save(uint32_t magic, const void *buf, uint32_t n);
 
-/* started by Toolbelt? (its flash set-up code jumps to Toolbelt) */
+/* started by Toolbelt? (RP2040: its flash set-up code jumps to Toolbelt;
+ * RP2350: its boot blocks lead to Toolbelt's) */
 bool tbn_toolbelt_present(void);
 /* back to Toolbelt's menu (without Toolbelt: a restart) */
 void tbn_back_to_toolbelt(void);
-/* the RP2040's own bootloader (its USB drive) */
+/* the chip's own bootloader (its USB drive) */
 void tbn_bootloader(void);
 
 #endif

@@ -17,7 +17,7 @@ yet on a board with real devices; the bench test is in
 ## Using it
 
 1. Copy `usbhost-werkzeug.uf2` into the Toolbelt drive's `apps/` and start
-   it (or drop it onto RPI-RP2 on its own).
+   it (or drop it onto RPI-RP2, or RP2350 on a Pico 2, on its own).
 2. Two serial ports appear: the console (ACM0) and the keyboard (ACM1).
 3. **Switch the port's power on**: the switch by the USB-A port connects
    its VBUS to 5 V. The console says when the port has no power.

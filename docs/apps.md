@@ -32,7 +32,7 @@ every board. `apps/bridge/` is the example to copy.
 |---|---|
 | `tbn_store_load(magic, buf, n)` | the tool's settings, if kept (`magic` tells tools apart) |
 | `tbn_store_save(magic, buf, n)` | keep them (erases and writes one 4 KB sector) |
-| `tbn_toolbelt_present()` | started by Toolbelt? (it is still in flash) |
+| `tbn_toolbelt_present()` | started by Toolbelt? (from the flash: the RP2040's boot2, the RP2350's boot blocks; `tbn_boot.h`) |
 | `tbn_back_to_toolbelt()` | restart into Toolbelt's menu, held open |
 | `tbn_bootloader()` | restart into the RP2040's USB bootloader |
 

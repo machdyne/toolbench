@@ -10,12 +10,19 @@ sample clock and console (195 checks, [capture.md](capture.md)); prog's
 serprog against a modelled SPI flash, and its console (61 checks,
 [prog.md](prog.md)); probe's CMSIS-DAP against a modelled SWD target, and
 its console (106 checks, [probe.md](probe.md)); gen's PWM arithmetic and
-counter checks (95, [gen.md](gen.md)); scope's trigger, measurements and
+counter checks (106, [gen.md](gen.md)); scope's trigger, measurements and
 plot (41, [scope.md](scope.md)); usbhost's keyboard translation and
-descriptors in words (131, [usbhost.md](usbhost.md)). The tests' VT100 is
+descriptors in words (131, [usbhost.md](usbhost.md)); whether Toolbelt
+started a tool, from its flash (`lib/tbn/tbn_boot.h`, 12: the RP2040's
+boot2, the RP2350's loop of boot blocks with and without Toolbelt's). The tests' VT100 is
 Toolbelt's `test/vt.h` with any UTF-8 character taken as one cell
 (`test/vtb.h`). Also each
 board's defaults, for each tool, are checked to be valid and to run.
+
+The RP2350 builds (Pico 2, Pico 2 W) are not in the emulator: rp2040js
+has no RP2350. They are built by CI and covered by the host tests (each
+tool's defaults on those boards, gen's frequency planning at 150 MHz); the
+bench tests below apply to them as written for the Pico.
 
 ## In an emulator: `test/emu/run.sh`
 

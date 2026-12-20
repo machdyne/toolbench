@@ -137,7 +137,7 @@ nothing, and with `ui plain`, the console is a line of text per command.
 | R | back to the kept settings |
 | D | the board's defaults (until S) |
 | T | back to Toolbelt (when started from it) |
-| B | the RP2040's bootloader (the RPI-RP2 drive) |
+| B | the chip's own bootloader (the RPI-RP2 drive; RP2350 on a Pico 2) |
 | L | draw the screen again |
 | ? or H | the keys |
 | : | type a command |
@@ -164,7 +164,7 @@ line, ending in Enter):
 | `load` (`revert`) | back to the kept settings |
 | `defaults` | the board's defaults |
 | `toolbelt` | back to Toolbelt |
-| `bootloader` | the RPI-RP2 drive |
+| `bootloader` | the RPI-RP2 drive (RP2350 on a Pico 2) |
 | `ui auto\|full\|basic\|plain` | the console's look (kept by `save`) |
 | `theme midnight\|dusk\|feather\|wing\|fawn` | its colours (kept by `save`) |
 | `help` | the commands |

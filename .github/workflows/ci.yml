@@ -132,7 +132,7 @@ jobs:
             echo
             echo "## Installing"
             echo
-            echo "Each tool is \`TOOL-BOARD.uf2\`. On its own: hold BOOTSEL while plugging the board in and drop it onto the RPI-RP2 drive. With [Toolbelt](https://github.com/machdyne/toolbelt): copy it into the Toolbelt drive's \`apps/\` folder. \`SHA256SUMS\` has the checksums."
+            echo "Each tool is \`TOOL-BOARD.uf2\`. On its own: hold BOOTSEL while plugging the board in and drop it onto the RPI-RP2 drive (RP2350 on a Pico 2). With [Toolbelt](https://github.com/machdyne/toolbelt): copy it into the Toolbelt drive's \`apps/\` folder. \`SHA256SUMS\` has the checksums."
             echo
             echo "| Tool | $(for b in $(ls *.uf2 | sed 's/^[^-]*-//; s/\.uf2$//' | sort -u); do printf '%s | ' "$(sed -n 's/^set(TBN_BOARD_NAME *"\(.*\)")/\1/p' ../boards/$b.cmake)"; done)"
             echo "|---|$(for b in $(ls *.uf2 | sed 's/^[^-]*-//; s/\.uf2$//' | sort -u); do printf -- '---|'; done)"

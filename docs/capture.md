@@ -1,6 +1,7 @@
 # capture: a logic analyzer
 
-8 or 16 channels, up to 100 MHz, 192 KB of sample memory, with triggers.
+8 or 16 channels, up to 100 MHz, 192 KB of sample memory (448 KB on the
+RP2350), with triggers.
 It speaks the Openbench Logic Sniffer's protocol (SUMP), so **PulseView**
 and **sigrok-cli** use it with their driver "Openbench Logic Sniffer &
 SUMP compatibles" (`ols`), with all of sigrok's protocol decoders.
@@ -12,7 +13,7 @@ yet on a board or with PulseView itself; the bench test is in
 ## Using it
 
 1. Copy `capture-werkzeug.uf2` (or `-pico`) into the Toolbelt drive's
-   `apps/` and start it (or drop it onto RPI-RP2 on its own).
+   `apps/` and start it (or drop it onto RPI-RP2, or RP2350 on a Pico 2, on its own).
 2. Two serial ports appear: the console (ACM0) and the logic analyzer
    (ACM1). On Linux, `/dev/serial/by-id/usb-Machdyne_Toolbench_capture_…-if02`
    is always the logic analyzer.

@@ -1,13 +1,13 @@
 # Toolbench
 
-**Tools for RP2040 boards, one firmware each.** Toolbelt is what you're
+**Tools for RP2040 and RP2350 boards, one firmware each.** Toolbelt is what you're
 using; Toolbench is your options. Each tool is a `.uf2` that runs on its own
 or, better, from [Toolbelt](https://github.com/machdyne/toolbelt)'s drive,
 and each has the same console on the USB serial port: Toolbelt's menu, its
 looks and its keys.
 
 > **Experimental.** These tools are new and have hardly been tested on
-> real hardware yet: most of their testing so far is in an RP2040
+> real hardware yet (the RP2350 builds not at all): most of their testing so far is in an RP2040
 > emulator. Expect bugs, and please report what you find (the board, the
 > tool, what happened) as an issue.
 
@@ -19,7 +19,7 @@ looks and its keys.
 | capture | not yet | 195 host checks; SUMP as sigrok speaks it against a signal on the pins, triggers, slow and 100 MHz rates, settings kept, started from Toolbelt |
 | prog | not yet | 61 host checks; serprog as flashrom speaks it against an SPI flash modelled on the pins: ID, read, erase, program, the SPI clock, started from Toolbelt |
 | probe | not yet | 106 host checks; CMSIS-DAP packets against an SWD target modelled bit by bit on the pins: DPIDR, power-up, the AP, the CPUID, RAM in blocks, WAIT, nRESET, started from Toolbelt |
-| gen | not yet | 95 host checks; the outputs measured on the pins, the counter reading one back through a wire, started from Toolbelt |
+| gen | not yet | 106 host checks; the outputs measured on the pins, the counter reading one back through a wire, started from Toolbelt |
 | scope | not yet | 41 host checks; a square and a sine on ADC0: measurements, the trigger, the samples as text, the big view, started from Toolbelt |
 | usbhost | not yet | 131 host checks: a keyboard's reports as typing in three layouts, descriptors in words, the console; not in the emulator (it has no second core) |
 
@@ -46,6 +46,16 @@ The bench tests still to do are in [docs/testing.md](docs/testing.md).
 |---|---|
 | [Machdyne Werkzeug](https://github.com/machdyne/werkzeug) | `TOOL-werkzeug.uf2` |
 | [Raspberry Pi Pico](https://www.raspberrypi.com/products/raspberry-pi-pico/) and Pico-compatible boards | `TOOL-pico.uf2` (every tool but usbhost) |
+| [Raspberry Pi Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) (RP2350) | `TOOL-pico2.uf2` (every tool but usbhost) |
+| Raspberry Pi Pico 2 W (RP2350) | `TOOL-pico2_w.uf2` (every tool but usbhost) |
+
+The Pico 2 and Pico 2 W have the Pico's pinout, so every tool uses the same
+pins as on the Pico (the tables below). On the RP2350, gen runs from 9 Hz to
+75 MHz (its clock is 150 MHz) and capture has 448 KB of sample memory. The
+RP2350 builds are for its Arm cores. **They have not yet run on a Pico 2**:
+there is no RP2350 emulator for the tests, so they are built and
+host-tested only. They run on their own (dropped onto the Pico 2's RP2350
+drive) or from Toolbelt 1.5 and later, which runs on the Pico 2 too.
 
 ## Using a tool
 
@@ -55,7 +65,7 @@ Download it from the [releases](https://github.com/machdyne/toolbench/releases).
   `apps/` folder and choose it in Toolbelt's menu (or make it the default).
   In the tool, `T` (or the command `toolbelt`) goes back to Toolbelt's menu.
 - **On its own:** hold BOOTSEL while plugging the board in and drop the file
-  onto the RPI-RP2 drive. `B` (or `bootloader`) gets back to that drive.
+  onto the RPI-RP2 drive (RP2350 on a Pico 2). `B` (or `bootloader`) gets back to that drive.
 
 Then open the first serial port (the console, ACM0) with any terminal
 program, for example `picocom /dev/ttyACM0` or `minicom -D /dev/ttyACM0`.

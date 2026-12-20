@@ -4,6 +4,10 @@
  * usual UART.
  */
 
+#ifndef BR_BOARD_NAME
+#define BR_BOARD_NAME "Raspberry Pi Pico"      /* boards with its pinout say their own */
+#endif
+
 #include "bridge.h"
 
 #if defined(PICO_ON_DEVICE) && PICO_ON_DEVICE
@@ -24,7 +28,7 @@ static const char *const labels[30] = {
 	  .bits = 8, .parity = BR_PAR_NONE, .stop = 1, .flow = BR_FLOW_NONE, .follow = 1, .baud = 115200 }
 
 const struct br_board br_board = {
-	.name = "Raspberry Pi Pico",
+	.name = BR_BOARD_NAME,
 	/* the power supply's mode (23), VBUS sense (24), the LED (25), VSYS (29) */
 	.reserved = 1u << 23 | 1u << 24 | 1u << 25 | 1u << 29,
 	.labels = labels,

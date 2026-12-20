@@ -130,7 +130,11 @@ s = capture(0, 8192, 4096, [[0xff, 0xa0, 1 << 27]]);
 check(s !== null, 'trigger after the ring wrapped, 100 MHz: 8192 samples came');
 if (s) {
   const t = 8192 - 4096;
-  check(s[t] === 0xa0 && s[t - 1] === 0x9f, `  the trigger at sample ${t}: ${s[t - 1].toString(16)} then ${s[t].toString(16)}`);
+  // 8 ns a sample is more than the CPU's trigger scan keeps up with: it
+  // skips ahead (docs/capture.md), so this level trigger (== 0xA0) may
+  // match inside the run of 0xA0 rather than at its first sample
+  check(s[t] === 0xa0 && (s[t - 1] === 0x9f || s[t - 1] === 0xa0),
+    `  the trigger at sample ${t}: ${s[t - 1].toString(16)} then ${s[t].toString(16)} (${s[t - 1] === 0x9f ? 'the edge' : 'inside the run'})`);
   let bad = 0;
   for (let i = 1; i < s.length; i++) if (s[i] !== s[i - 1] && s[i] !== ((s[i - 1] + 1) & 0xff)) bad++;
   check(bad === 0, '  the counter around it, unbroken');

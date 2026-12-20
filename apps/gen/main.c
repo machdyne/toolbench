@@ -23,7 +23,7 @@
 bi_decl(bi_program_description("Signal generator and frequency counter: two square waves, any pins"));
 bi_decl(bi_program_url("https://github.com/machdyne/toolbench (docs/gen.md)"));
 bi_decl(bi_program_feature("Counter: frequency, period, duty, on an odd GPIO"));
-bi_decl(bi_program_feature("Outputs: 8 Hz to 62.5 MHz, any duty"));
+bi_decl(bi_program_feature("Outputs: " GEN_RANGE_TEXT ", any duty"));
 bi_decl(bi_program_feature("Serial port (ACM0): the settings and the counter's readings"));
 
 static struct gen_cfg cfg;

@@ -21,7 +21,7 @@ GBOARDS = $(patsubst ../apps/gen/board_%.c,%,$(wildcard ../apps/gen/board_*.c))
 SBOARDS = $(patsubst ../apps/scope/board_%.c,%,$(wildcard ../apps/scope/board_*.c))
 UBOARDS = $(patsubst ../apps/usbhost/board_%.c,%,$(wildcard ../apps/usbhost/board_*.c))
 
-all: test_bridge test_capture test_prog test_probe test_gen test_scope test_usbhost $(BOARDS:%=board_%) $(CBOARDS:%=capboard_%) $(PBOARDS:%=progboard_%) $(DBOARDS:%=probeboard_%) $(GBOARDS:%=genboard_%) $(SBOARDS:%=scopeboard_%) $(UBOARDS:%=usbhostboard_%)
+all: test_bridge test_capture test_prog test_probe test_gen test_scope test_usbhost test_tbnboot $(BOARDS:%=board_%) $(CBOARDS:%=capboard_%) $(PBOARDS:%=progboard_%) $(DBOARDS:%=probeboard_%) $(GBOARDS:%=genboard_%) $(SBOARDS:%=scopeboard_%) $(UBOARDS:%=usbhostboard_%)
 	./test_bridge
 	./test_capture
 	./test_prog
@@ -29,6 +29,7 @@ all: test_bridge test_capture test_prog test_probe test_gen test_scope test_usbh
 	./test_gen
 	./test_scope
 	./test_usbhost
+	./test_tbnboot
 	@for b in $(BOARDS); do ./board_$$b || exit 1; done
 	@for b in $(CBOARDS); do ./capboard_$$b || exit 1; done
 	@for b in $(PBOARDS); do ./progboard_$$b || exit 1; done
@@ -79,7 +80,10 @@ test_scope: test_scope.c $(SCOPE) ../apps/scope/board_werkzeug.c ../lib/tbn/boar
 test_usbhost: test_usbhost.c $(UH) ../apps/usbhost/board_werkzeug.c ../lib/tbn/boards/werkzeug.c ../apps/usbhost/*.h ../lib/tbn/*.h vtb.h
 	$(CC) $(CFLAGS) -o $@ test_usbhost.c $(UH) ../apps/usbhost/board_werkzeug.c ../lib/tbn/boards/werkzeug.c
 
+test_tbnboot: test_tbnboot.c ../lib/tbn/tbn_boot.h
+	$(CC) $(CFLAGS) -o $@ test_tbnboot.c
+
 clean:
-	rm -f test_bridge test_capture test_prog test_probe test_gen test_scope test_usbhost board_* capboard_* progboard_* probeboard_* genboard_* scopeboard_* usbhostboard_*
+	rm -f test_tbnboot test_bridge test_capture test_prog test_probe test_gen test_scope test_usbhost board_* capboard_* progboard_* probeboard_* genboard_* scopeboard_* usbhostboard_*
 
 .PHONY: all clean

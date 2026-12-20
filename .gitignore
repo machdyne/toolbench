@@ -19,6 +19,7 @@ test/test_probe
 test/test_gen
 test/test_scope
 test/test_usbhost
+test/test_tbnboot
 !test/board_*.c
 test/emu/rp2040js/
 test/emu/work/

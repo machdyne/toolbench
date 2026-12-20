@@ -2,6 +2,14 @@
 
 ## 1.0 (2026-12)
 
+- **The Raspberry Pi Pico 2 and Pico 2 W** (RP2350, Arm): every tool but
+  usbhost, with the Pico's pins. gen from 9 Hz to 75 MHz there (150 MHz
+  clk_sys); capture with 448 KB of sample memory. Settings are written
+  where the flash really holds them when the boot ROM runs a tool mapped
+  (address translation). A tool knows Toolbelt started it on the RP2350
+  too (the boot ROM's loop of blocks leads to Toolbelt's, Toolbelt 1.5;
+  `lib/tbn/tbn_boot.h`, host-tested). Built and host-tested; not yet run
+  on a board.
 - First release: **bridge**, its UART part. Up to four USB-to-UART ports
   (ACM1 to ACM4) beside a console (ACM0) with a full-screen menu, on any
   pins: the RP2040's two hardware UARTs where the pins allow, UARTs made in

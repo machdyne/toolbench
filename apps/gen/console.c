@@ -12,7 +12,7 @@ static const char *const onoff_c[] = { "off", "on", NULL };
 static const char *const gate_c[] = { "100ms", "1s", "10s", NULL };
 static const char *const gate_s[] = { "0.1 s", "1 s", "10 s", NULL };
 static const int32_t hz_steps[] = { 8, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000,
-                                    1000000, 5000000, 10000000, 25000000, 62500000, -1 };
+                                    1000000, 5000000, 10000000, 25000000, GEN_HZ_MAX, -1 };
 static const int32_t duty_steps[] = { 0, 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99, 100, -1 };
 
 void gen_cfg_defaults(struct gen_cfg *c) {
@@ -170,7 +170,7 @@ void gen_status_lines(void *app, char lines[][TBN_LINE], int max) {
 		snprintf(lines[row++], TBUI_INNER + 1, "  (gate %s: within %g Hz; %lu measured)", g, res, (unsigned long)a->count.gates);
 	}
 	if (row < max) row++;
-	if (row < max) snprintf(lines[row++], TBUI_INNER + 1, "Outputs 8 Hz to 62.5 MHz; the counter to about 60 MHz; 3.3 V.");
+	if (row < max) snprintf(lines[row++], TBUI_INNER + 1, "Outputs " GEN_RANGE_TEXT "; the counter to " GEN_COUNT_MAX_TEXT "; 3.3 V.");
 	if (row < max) snprintf(lines[row++], TBUI_INNER + 1, "Quickly: `:out a 2.5k 25` (2.5 kHz, 25 %%), `:out b 1m`, `:out b off`.");
 }
 
@@ -202,7 +202,7 @@ static int command(void *app, struct tbn_form *f, const char *cmd, const char *a
 	else {
 		long hz = parse_hz(w1);
 		if (hz < GEN_HZ_MIN || hz > GEN_HZ_MAX) {
-			tbn_form_message(f, "a frequency from 8 to 62500000 Hz (2.5k, 1m)", 1);
+			tbn_form_message(f, "a frequency from " GEN_RANGE_TEXT " (2.5k, 1m)", 1);
 			return 1;
 		}
 		c->hz[i] = (int32_t)hz;

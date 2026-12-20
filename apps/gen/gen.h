@@ -15,8 +15,19 @@
 
 #define GEN_MAGIC 0x314E4754u          /* "TGN1" */
 #define GEN_VERSION 1
-#define GEN_HZ_MIN 8                    /* a PWM slice's slowest: clk_sys / 256 / 65536 */
-#define GEN_HZ_MAX 62500000             /* its fastest: clk_sys / 2 */
+/* a PWM slice's slowest (clk_sys / 255.9 / 65536) and fastest (clk_sys / 2),
+ * in whole Hz: clk_sys is 125 MHz on the RP2040, 150 MHz on the RP2350 */
+#if defined(PICO_RP2350) && PICO_RP2350
+#define GEN_HZ_MIN 9
+#define GEN_HZ_MAX 75000000
+#define GEN_RANGE_TEXT "9 Hz to 75 MHz"
+#define GEN_COUNT_MAX_TEXT "about 75 MHz"
+#else
+#define GEN_HZ_MIN 8
+#define GEN_HZ_MAX 62500000
+#define GEN_RANGE_TEXT "8 Hz to 62.5 MHz"
+#define GEN_COUNT_MAX_TEXT "about 60 MHz"
+#endif
 
 enum { GEN_GATE_100MS, GEN_GATE_1S, GEN_GATE_10S };
 

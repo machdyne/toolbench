@@ -54,7 +54,7 @@ static const char help_full[] =
 	"Anywhere:\r\n"
 	"  S  keep these settings (they come back at the next start)\r\n"
 	"  R  back to the kept settings          D  the board's defaults\r\n"
-	"  T  back to Toolbelt                   B  the RP2040's bootloader\r\n"
+	"  T  back to Toolbelt                   B  the chip's bootloader\r\n"
 	"  L  draw again                         ?  this page\r\n"
 	"\r\n"
 	"Typed commands (start with : on this screen; a script just sends them):\r\n"

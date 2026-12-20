@@ -13,7 +13,7 @@ bench test is in [testing.md](testing.md).
 ## Using it
 
 1. Copy `probe-werkzeug.uf2` (or `-pico`) into the Toolbelt drive's
-   `apps/` and start it (or drop it onto RPI-RP2 on its own).
+   `apps/` and start it (or drop it onto RPI-RP2, or RP2350 on a Pico 2, on its own).
 2. It appears as "Toolbench probe CMSIS-DAP": a serial port (its console)
    and the CMSIS-DAP interface.
 3. Connect SWCLK, SWDIO, GND (and nRESET, if the target has one) to the

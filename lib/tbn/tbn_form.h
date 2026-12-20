@@ -60,7 +60,7 @@ enum tbn_act {
 	TBN_ACT_LOAD,           /* back to the kept settings */
 	TBN_ACT_DEFAULTS,       /* the board's defaults (not kept until SAVE) */
 	TBN_ACT_TOOLBELT,       /* back to Toolbelt's menu */
-	TBN_ACT_BOOTLOADER,     /* the RP2040's own bootloader */
+	TBN_ACT_BOOTLOADER,     /* the chip's own bootloader */
 };
 
 #define TBN_FORM_ROWS 6                 /* setting rows: up to 12 settings (a tool can ask for fewer) */

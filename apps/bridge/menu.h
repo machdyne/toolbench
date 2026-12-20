@@ -19,7 +19,7 @@ enum br_act {
 	BR_ACT_LOAD,            /* back to the kept settings */
 	BR_ACT_DEFAULTS,        /* the board's defaults (not kept until SAVE) */
 	BR_ACT_TOOLBELT,        /* back to Toolbelt's menu */
-	BR_ACT_BOOTLOADER,      /* the RP2040's own bootloader */
+	BR_ACT_BOOTLOADER,      /* the chip's own bootloader */
 };
 
 struct br_stats { uint32_t in, out, errors; };

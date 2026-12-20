@@ -16,7 +16,11 @@
 #define CAP_VERSION 1
 
 #ifndef CAP_BYTES
-#define CAP_BYTES (192u * 1024u)        /* the sample memory */
+#if defined(PICO_RP2350) && PICO_RP2350
+#define CAP_BYTES (448u * 1024u)        /* the sample memory: of the RP2350's 520 KB */
+#else
+#define CAP_BYTES (192u * 1024u)        /* the sample memory: of the RP2040's 264 KB */
+#endif
 #endif
 #define CAP_GUARD 4096u                 /* samples kept free in the ring while a trigger is armed */
 #define CAP_MAX_RATE 100000000u         /* without a trigger (docs/capture.md) */

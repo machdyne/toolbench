@@ -13,7 +13,7 @@ yet on a board or with flashrom itself; the bench test is in
 ## Using it
 
 1. Copy `prog-werkzeug.uf2` (or `-pico`) into the Toolbelt drive's
-   `apps/` and start it (or drop it onto RPI-RP2 on its own).
+   `apps/` and start it (or drop it onto RPI-RP2, or RP2350 on a Pico 2, on its own).
 2. Two serial ports appear: the console (ACM0) and flashrom's (ACM1). On
    Linux, `/dev/serial/by-id/usb-Machdyne_Toolbench_prog_…-if02` is always
    flashrom's.

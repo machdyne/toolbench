@@ -1,7 +1,7 @@
 # gen: a signal generator and frequency counter
 
 Two square-wave outputs on any pins, from 8 Hz to 62.5 MHz at any duty
-cycle, and a frequency counter that measures frequency, period and duty
+cycle (9 Hz to 75 MHz on the RP2350, whose clock is 150 MHz), and a frequency counter that measures frequency, period and duty
 cycle. A clock for a chip on a breadboard, a PWM signal for a servo or an
 LED, a test signal for capture or scope; the counter checks an oscillator
 or a timer.
@@ -13,7 +13,7 @@ bench test is in [testing.md](testing.md).
 ## Using it
 
 1. Copy `gen-werkzeug.uf2` (or `-pico`) into the Toolbelt drive's `apps/`
-   and start it (or drop it onto RPI-RP2 on its own).
+   and start it (or drop it onto RPI-RP2, or RP2350 on a Pico 2, on its own).
 2. One serial port appears: the console. Open it (`picocom
    /dev/ttyACM0`).
 3. Output A is on from the start, at 1 kHz and 50 %. A wire from output A
@@ -52,7 +52,7 @@ A wire from PMOD 1 to PMOD 3 measures output A.
 |---|---|---|
 | Output A, B | `aon on`, `bon off` | running, or the pin let go |
 | A pin, B pin | `apin gpio19`, `bpin gpio17` | any GPIO, not the board's own |
-| A, B frequency | `ahz 1k`, `bhz 2.5m` | 8 Hz to 62.5 MHz (k, m) |
+| A, B frequency | `ahz 1k`, `bhz 2.5m` | 8 Hz to 62.5 MHz (k, m); RP2350: 9 Hz to 75 MHz |
 | A, B duty | `aduty 50`, `bduty 10` | percent high, 0 to 100 |
 | Counter pin | `counter gpio15`, `counter none` | an **odd** GPIO (below) |
 | Gate | `gate 100ms`, `gate 1s`, `gate 10s` | how long it counts: longer, finer |
@@ -69,7 +69,7 @@ at high frequencies) and the counter's reading.
   frequency (the console says so).
 - The counter needs an odd GPIO (a slice's B input) and a slice that no
   running output uses.
-- The frequency is clk_sys (125 MHz) divided by a whole number of counts
+- The frequency is clk_sys (125 MHz; 150 MHz on the RP2350) divided by a whole number of counts
   and a divider in sixteenths: exact for most round frequencies, close
   for the rest. At high frequencies, fewer counts: 62.5 MHz is 2 counts a
   period, so its duty can only be 0, 50 or 100 %.
@@ -99,7 +99,7 @@ wraps.
 
 ## How it was tested
 
-- **Host tests** (`make -C test`, 95 checks): the frequency and duty
+- **Host tests** (`make -C test`, 106 checks): the frequency and duty
   arithmetic across the whole range (exact where it can be, the closest
   otherwise), the checks (slices shared, the counter's pin), the `out`
   command, the console on a VT100.

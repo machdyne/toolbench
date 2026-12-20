@@ -14,7 +14,7 @@ yet on a board with a known signal; the bench test is in
 ## Using it
 
 1. Copy `scope-werkzeug.uf2` (or `-pico`) into the Toolbelt drive's
-   `apps/` and start it (or drop it onto RPI-RP2 on its own).
+   `apps/` and start it (or drop it onto RPI-RP2, or RP2350 on a Pico 2, on its own).
 2. Two serial ports appear: the console (ACM0) and the samples (ACM1).
 3. Connect the signal to ADC0 and its ground to GND. A first check: gen's
    output, or the board's 3V3 through a resistor divider.
