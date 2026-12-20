@@ -1,0 +1,34 @@
+; Toolbench probe: SWD's bits in PIO. SWCLK is the side-set pin, SWDIO the
+; out, in and set pin. One loop: the CPU sends a command word, bit 0 the
+; direction (1 out, 0 in), bits 1-5 the number of bits - 1 (up to 32):
+;
+;   out: then a word of bits (LSB first); SWDIO driven; data changes with
+;        SWCLK low, the target takes it on the rising edge. RX: a word
+;        when done.
+;   in:  SWDIO let go; each bit read at SWCLK's rising edge. RX: the bits,
+;        in the word's top bits.
+;
+; A bit is two instructions: SWCLK = clk_sys / (2 x the divider). (No
+; exec'd jumps between routines: rp2040js would keep a stalled pull.)
+.program probe_swd
+.side_set 1 opt
+.wrap_target
+top:
+    pull           side 0
+    out y, 1
+    out x, 5
+    jmp !y in_dir
+    set pindirs, 1
+    pull
+obit:
+    out pins, 1    side 0
+    jmp x-- obit   side 1
+    push           side 0
+    jmp top
+in_dir:
+    set pindirs, 0
+ibit:
+    in pins, 1     side 1
+    jmp x-- ibit   side 0
+    push
+.wrap

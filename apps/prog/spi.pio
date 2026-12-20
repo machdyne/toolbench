@@ -1,0 +1,7 @@
+; Toolbench prog: SPI mode 0 in PIO, on any pins (pico-examples' spi_cpha0).
+; SCK is the side-set pin, MOSI the out pin, MISO the in pin. 8-bit frames:
+; autopull and autopush at 8 bits, shifting left. Four cycles a bit.
+.program prog_spi
+.side_set 1
+    out pins, 1  side 0 [1]   ; stalls here (SCK low) when there is nothing to send
+    in pins, 1   side 1 [1]

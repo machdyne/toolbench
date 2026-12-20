@@ -1,0 +1,65 @@
+From f6b10df46d8ed6f56e73eb8f2bfdd8ee699276e5 Mon Sep 17 00:00:00 2001
+From: machdyne <philip@machdyne.com>
+Date: Sat, 19 Dec 2026 18:19:05 +0100
+Subject: [PATCH 10/10] capture: count the ring's laps right; triggers at fast
+ rates
+
+- The samples written: a lap that ended between reading the DMA's write
+  address and its interrupt flag was counted twice, so the trigger scan
+  could read samples not yet written and a capture stop early (the end
+  of its window from the lap before).
+- A trigger scan that has fallen behind skips ahead only as far as keeps
+  a trigger's whole window in the ring (it allowed the ring's whole
+  length, so a late trigger's first samples could be overwritten).
+- A window that ends within a millisecond of its trigger is waited for
+  there and then, not after the rest of the loop (the console).
+---
+ apps/capture/cap.c | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/apps/capture/cap.c b/apps/capture/cap.c
+index 8764e2d..097b701 100644
+--- a/apps/capture/cap.c
++++ b/apps/capture/cap.c
+@@ -71,6 +71,10 @@ static uint64_t written(void) {
+ 	restore_interrupts(s);
+ 	uint32_t off = (wa - buf_start) / 4;
+ 	uint64_t words;
++	/* a lap that ended between reading the address and the flag: the
++	 * address is from before the wrap (near the ring's end), and the flag
++	 * not yet counted for it */
++	if (pending && off >= ring_words / 2) pending = 0;
+ 	if (req.trig.n == 0) words = off;
+ 	else if (pending) words = (uint64_t)(l + 1) * ring_words + off % ring_words;
+ 	else words = (uint64_t)l * ring_words + off;
+@@ -166,14 +170,25 @@ int cap_poll(void) {
+ 	case WAIT: {
+ 		uint64_t w = written();
+ 		if (w < scanned) return 0;
+-		/* fallen behind: skip ahead (a trigger in what is skipped is missed) */
+-		if (w - scanned > ring_samples - CAP_GUARD) scanned = w - ring_samples / 2;
++		/* fallen behind: skip ahead (a trigger in what is skipped is missed).
++		 * A trigger found `lag` samples behind the DMA has its window's start
++		 * (samples - delay) before it: the lag stays small enough that the
++		 * window is all still in the ring when the capture stops */
++		uint32_t lag_max = ring_samples - CAP_GUARD - (req.samples - req.delay);
++		if (lag_max < CHUNK) lag_max = CHUNK;   /* a window of nearly the whole ring: `lost` says so */
++		if (w - scanned > lag_max) scanned = w - lag_max / 2;
+ 		uint64_t to = w - scanned > CHUNK ? scanned + CHUNK : w;
+ 		int64_t hit = trig_scan(&req.trig, cap_buf, ring_samples, bps, scanned, to);
+ 		if (hit < 0) { scanned = to; return 0; }
+ 		end_at = (uint64_t)hit + req.delay;
+ 		trigger_at = (int64_t)(req.samples - req.delay);
+ 		state = FILL;
++		/* the rest of the window within a millisecond (fast rates): wait for
++		 * it here, rather than after the rest of the loop (the console can
++		 * take longer than the ring lasts at 100 MHz) */
++		uint64_t now = written();
++		if (end_at > now && (end_at - now) * 1000u <= (uint64_t)rate_hz)
++			while (written() < end_at) tight_loop_contents();
+ 	}
+ 		/* fall through */
+ 	case FILL: {
+-- 
+2.43.0
+

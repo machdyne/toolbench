@@ -1,10 +1,12 @@
 // Toolbench's emulator tests: a USB host for every CDC ACM interface of a
 // device in rp2040js (its own USBCDC opens one): enumeration, line coding,
-// DTR/RTS, data both ways on each port.
+// DTR/RTS, data both ways on each port. A vendor interface (class 0xFF,
+// as CMSIS-DAP v2's) is a port too: its IN transfers are kept one by one
+// in `packets`, since there a packet is a message.
 import { createSetupPacket, getDescriptorPacket, setDeviceAddressPacket, setDeviceConfigurationPacket } from '../src/usb/setup.js';
 import { DataDirection, DescriptorType, SetupRecipient, SetupType } from '../src/usb/interfaces.js';
 
-type Port = { in: number; out: number; tx: number[]; pending: number | null; rx: string };
+type Port = { in: number; out: number; tx: number[]; pending: number | null; rx: string; vendor: boolean; packets: Buffer[] };
 
 export class MultiCDC {
   ports: Port[] = [];
@@ -35,7 +37,7 @@ export class MultiCDC {
         return;
       }
       const p = this.ports.find((q) => q.in === ep);
-      if (p) p.rx += Buffer.from(buf).toString('latin1');
+      if (p) { p.rx += Buffer.from(buf).toString('latin1'); if (p.vendor) p.packets.push(Buffer.from(buf)); }
     };
     usb.onEndpointRead = (ep: number, size: number) => {
       if (ep === 0) {
@@ -57,8 +59,9 @@ export class MultiCDC {
     while (i < this.desc.length) {
       const len = this.desc[i], type = this.desc[i + 1];
       if (type === DescriptorType.Interface) {
-        data = this.desc[i + 5] === 10;     // CDC data
-        if (data) { cur = { in: -1, out: -1, tx: [], pending: null, rx: '' }; this.ports.push(cur); }
+        const cls = this.desc[i + 5];
+        data = cls === 10 || cls === 0xff;  // CDC data, or a vendor interface
+        if (data) { cur = { in: -1, out: -1, tx: [], pending: null, rx: '', vendor: cls === 0xff, packets: [] }; this.ports.push(cur); }
       }
       if (data && cur && type === DescriptorType.Endpoint && (this.desc[i + 3] & 3) === 2) {
         const a = this.desc[i + 2];
@@ -76,7 +79,7 @@ export class MultiCDC {
     if (!this.configured && this.busy) {
       this.configured = true;
       // every port opened, as a terminal program does: 115200 8N1, DTR and RTS
-      for (let k = 0; k < this.ports.length; k++) { this.lineCoding(k, 115200, 8, 0, 1); this.lines(k, true, true); }
+      for (let k = 0; k < this.ports.length; k++) if (!this.ports[k].vendor) { this.lineCoding(k, 115200, 8, 0, 1); this.lines(k, true, true); }
     }
     this.busy = false;
     this.next();
@@ -111,6 +114,13 @@ export class MultiCDC {
     const b = new Uint8Array(Math.min(size, p.tx.length));
     for (let i = 0; i < b.length; i++) b[i] = p.tx.shift()!;
     this.usb.endpointReadDone(p.out, b);
+  }
+
+  // one packet to a vendor port (as one OUT transfer)
+  packet(port: number, b: number[]) {
+    const p = this.ports[port];
+    p.tx.push(...b);
+    if (p.pending != null) { const n = p.pending; p.pending = null; this.complete(p, n); }
   }
 
   write(port: number, s: string) {

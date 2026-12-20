@@ -44,6 +44,10 @@ string(REGEX MATCH "^([0-9]+)\\.([0-9]+)" _v "${TBN_VERSION}")
 math(EXPR TBN_USB_BCD "0x2000 + ${CMAKE_MATCH_1} * 256 + (${CMAKE_MATCH_2} / 10) * 16 + ${CMAKE_MATCH_2} % 10" OUTPUT_FORMAT HEXADECIMAL)
 
 set(PICO_BOARD ${TBN_PICO_BOARD} CACHE STRING "Board type" FORCE)
+# Pico-PIO-USB (usbhost's USB-A port): the SDK's TinyUSB builds it from here
+if (EXISTS ${CMAKE_CURRENT_LIST_DIR}/lib/pico-pio-usb/src/pio_usb.c)
+	set(PICO_PIO_USB_PATH ${CMAKE_CURRENT_LIST_DIR}/lib/pico-pio-usb)
+endif()
 include(pico_sdk_import.cmake)
 project(toolbench C CXX ASM)
 pico_sdk_init()
@@ -56,3 +60,9 @@ set(TBN_DEFS
 	TBN_LED_ACT=${TBN_LED_ACT} TBN_LED_ACT_ACTIVE_LOW=${TBN_LED_ACT_ACTIVE_LOW})
 
 add_subdirectory(apps/bridge)
+add_subdirectory(apps/capture)
+add_subdirectory(apps/prog)
+add_subdirectory(apps/probe)
+add_subdirectory(apps/gen)
+add_subdirectory(apps/scope)
+add_subdirectory(apps/usbhost)

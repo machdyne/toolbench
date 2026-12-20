@@ -1,0 +1,35 @@
+// Toolbench prog under Toolbelt (rp2040js): as bridge-toolbelt.ts,
+// with prog as the default app: Toolbelt starts it (two serial ports),
+// says what it is, and `toolbelt` on its console goes back to Toolbelt.
+import fs from 'fs';
+import { Board, loadUF2 } from './tb-emu.js';
+import { MultiCDC } from './bridge-mcdc.js';
+
+let fails = 0;
+function check(ok: boolean, what: string) { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails++; }
+
+const b = new Board();
+let usb!: MultiCDC;
+b.onBoot = () => { usb = new MultiCDC(b.sim.rp2040.usbCtrl); b.cdc = usb as any; };
+b.flash.set(fs.readFileSync(process.env.TB_IMAGE!));     // a Toolbelt drive: apps/prog.uf2, the default
+loadUF2(process.env.TB_INSTALLER!, b.flash);
+b.start();
+b.run(20000, () => b.boots >= 3 && usb.configured && usb.ports.length === 2 && usb.idle);
+check(usb.ports.length === 2, `Toolbelt started prog: two serial ports (boots ${b.boots})`);
+b.run(4000, () => usb.ports[0].rx.includes('> '));
+usb.ports[0].rx = '';
+usb.write(0, 'toolbelt\r');
+b.run(8000, () => usb.configured && usb.ports.length === 1 && /Toolbelt \d+\.\d+ on /.test(usb.ports[0].rx));
+check(usb.ports.length === 1 && /Toolbelt \d+\.\d+ on /.test(usb.ports[0].rx), 'toolbelt: back to Toolbelt\'s menu, held open');
+// Toolbelt 1.4 and later: what the bridge says it is, from its own .uf2
+if (process.env.TB_ABOUT) {
+  b.run(3000, () => usb.ports[0].rx.includes('SPI flash programmer for flashrom'));
+  check(usb.ports[0].rx.includes('SPI flash programmer for flashrom (serprog)'), 'Toolbelt\'s list: prog\'s description');
+  usb.ports[0].rx = '';
+  usb.write(0, 'about 1\r');
+  b.run(3000, () => usb.ports[0].rx.includes('Pmod SPI'));
+  check(usb.ports[0].rx.includes('- First serial port (ACM0)') && usb.ports[0].rx.includes('Pmod SPI'),
+        'about 1: its feature lines');
+}
+console.log(fails ? `${fails} FAILED` : 'prog under Toolbelt: all passed');
+process.exit(fails ? 1 : 0);

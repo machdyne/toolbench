@@ -1,5 +1,9 @@
 # The bridge: USB to UART
 
+**Status: 1.0, experimental.** Tested in an emulator; on a Werkzeug it has
+started and enumerated, but data on the pins is not yet checked (the bench
+test: [testing.md](testing.md)).
+
 One USB device, five serial ports:
 
 | Port | Linux | Windows | What it is |

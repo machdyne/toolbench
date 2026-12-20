@@ -659,7 +659,8 @@ static enum br_act plain_key(struct br_menu *m, char c) {
 		raw(m, "\r\n");
 		enum br_act a = run_line(m);
 		if (m->msg[0]) { m->msg[0] = 0; }
-		if (a == BR_ACT_NONE) raw(m, "> ");
+		/* the prompt, unless the line switched to a full screen (ui full) */
+		if (a == BR_ACT_NONE && !m->t.ui) raw(m, "> ");
 		return a;
 	}
 	m->prev = c;

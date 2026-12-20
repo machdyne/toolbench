@@ -117,7 +117,6 @@ static void free_pin(int g) {
 static void stop(int i) {
 	struct port *s = &ports[i];
 	if (!s->running) return;
-	s->running = 0;
 	if (s->q.engine == BR_ENG_PIO) {
 		PIO pio = pio_n(s->q.pio);
 		for (int k = 0; k < 2; k++) {
@@ -131,6 +130,7 @@ static void stop(int i) {
 		uart_set_irq_enables(s->uart, false, false);
 		uart_deinit(s->uart);
 	}
+	s->running = 0;         /* after its interrupts are off */
 	s->uart = NULL;
 	free_pin(s->p.tx); free_pin(s->p.rx); free_pin(s->p.rts); free_pin(s->p.cts); free_pin(s->p.dtr);
 }
@@ -217,9 +217,10 @@ void port_set(int i, const struct br_port *p, const struct br_plan *q) {
 	else if (!p->flow) out_pin(p->rts, !s->host_rts);
 	out_pin(p->dtr, !s->host_dtr);
 	if (s->sw_cts || (!p->flow && p->cts != BR_NONE)) { gpio_init((uint)p->cts); gpio_pull_up((uint)p->cts); }
+	/* running before its interrupts can fire: they ignore a port that is not */
+	s->running = 1;
 	if (q->engine == BR_ENG_PIO) start_pio(s);
 	else start_uart(s);
-	s->running = 1;
 }
 
 void port_lines(int i, int dtr, int rts) {
